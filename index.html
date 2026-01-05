@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>名刺管理アプリ</title>
+  <link rel="icon" href="/meishi/favicon.ico">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .phone-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      max-height: 90vh;
+      background: #1c1c1e;
+      border-radius: 55px;
+      padding: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    
+    .notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 34px;
+      background: #1c1c1e;
+      border-radius: 0 0 24px 24px;
+      z-index: 100;
+    }
+    
+    .status-bar {
+      height: 47px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px 0;
+      font-size: 14px;
+      font-weight: 600;
+      background: #ffffff;
+    }
+    
+    .status-bar-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .status-bar-icons .material-icons {
+      font-size: 16px;
+    }
+    
+    .app-header {
+      padding: 8px 16px 16px;
+      background: #ffffff;
+    }
+    
+    .app-header h1 {
+      font-size: 28px;
+      font-weight: bold;
+      color: #11181C;
+    }
+    
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    
+    .search-bar .material-icons {
+      color: #687076;
+      margin-right: 8px;
+    }
+    
+    .search-bar input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 16px;
+      width: 100%;
+      color: #11181C;
+    }
+    
+    .search-bar input::placeholder {
+      color: #687076;
+    }
+    
+    .tag-filter {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+    
+    .tag-chip {
+      display: flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid #E5E7EB;
+      background: #ffffff;
+      color: #687076;
+    }
+    
+    .tag-chip.active {
+      background: #2563EB;
+      color: #ffffff;
+      border-color: #2563EB;
+    }
+    
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px;
+      padding-bottom: 100px;
+    }
+    
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .business-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #E5E7EB;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .business-card:active {
+      transform: scale(0.98);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .card-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563EB, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: bold;
+      margin-right: 12px;
+    }
+    
+    .card-info h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #11181C;
+      margin-bottom: 2px;
+    }
+    
+    .card-info p {
+      font-size: 13px;
+      color: #687076;
+    }
+    
+    .card-details {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .card-detail-row {
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      color: #687076;
+    }
+    
+    .card-detail-row .material-icons {
+      font-size: 16px;
+      margin-right: 8px;
+      color: #2563EB;
+    }
+    
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .card-tag {
+      display: flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      background: #f0f0f0;
+    }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+    }
+    
+    .empty-state .material-icons {
+      font-size: 64px;
+      color: #2563EB;
+      opacity: 0.5;
+      margin-bottom: 16px;
+    }
+    
+    .empty-state h3 {
+      font-size: 18px;
+      color: #11181C;
+      margin-bottom: 8px;
+    }
+    
+    .empty-state p {
+      font-size: 14px;
+      color: #687076;
+    }
+    
+    .fab {
+      position: absolute;
+      bottom: 100px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #2563EB;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+      border: none;
+      z-index: 50;
+    }
+    
+    .fab:active {
+      transform: scale(0.95);
+    }
+    
+    .fab .material-icons {
+      font-size: 28px;
+    }
+    
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 83px;
+      background: #ffffff;
+      border-top: 1px solid #E5E7EB;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding-top: 8px;
+      border-radius: 0 0 44px 44px;
+    }
+    
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      color: #687076;
+      font-size: 10px;
+      padding: 4px 12px;
+      border: none;
+      background: none;
+    }
+    
+    .tab-item.active { color: #2563EB; }
+    .tab-item .material-icons { font-size: 24px; margin-bottom: 2px; }
+    
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; height: 100%; }
+    
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      background: #000;
+      border-radius: 3px;
+      z-index: 100;
+    }
+    
+    .app-title-text {
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+    
+    .app-subtitle-text {
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    
+    /* Tags Screen */
+    .tags-header {
+      padding: 8px 16px 16px;
+      background: #ffffff;
+    }
+    
+    .tags-header h1 {
+      font-size: 28px;
+      font-weight: bold;
+      color: #11181C;
+    }
+    
+    .tags-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 100px;
+    }
+    
+    .tag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .tag-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #E5E7EB;
+    }
+    
+    .tag-item-left {
+      display: flex;
+      align-items: center;
+    }
+    
+    .tag-color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      margin-right: 12px;
+    }
+    
+    .tag-item-name {
+      font-size: 16px;
+      color: #11181C;
+    }
+    
+    .tag-item-count {
+      font-size: 14px;
+      color: #687076;
+    }
+    
+    /* Settings Screen */
+    .settings-header {
+      padding: 8px 16px 16px;
+      background: #ffffff;
+    }
+    
+    .settings-header h1 {
+      font-size: 28px;
+      font-weight: bold;
+      color: #11181C;
+    }
+    
+    .settings-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 100px;
+    }
+    
+    .settings-section {
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #E5E7EB;
+      margin-bottom: 16px;
+    }
+    
+    .settings-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1px solid #E5E7EB;
+      cursor: pointer;
+    }
+    
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+    
+    .settings-item-left {
+      display: flex;
+      align-items: center;
+    }
+    
+    .settings-item-left .material-icons {
+      margin-right: 12px;
+      color: #2563EB;
+    }
+    
+    .settings-item-text {
+      font-size: 16px;
+      color: #11181C;
+    }
+    
+    .settings-item-text.danger {
+      color: #EF4444;
+    }
+    
+    .settings-item-left .material-icons.danger {
+      color: #EF4444;
+    }
+    
+    /* Card Detail Modal */
+    .modal {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      z-index: 200;
+      flex-direction: column;
+      border-radius: 44px;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-header {
+      display: flex;
+      align-items: center;
+      padding: 50px 16px 16px;
+      background: #ffffff;
+    }
+    
+    .modal-back {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: #2563EB;
+      font-size: 16px;
+    }
+    
+    .modal-back .material-icons {
+      margin-right: 4px;
+    }
+    
+    .modal-title {
+      flex: 1;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      color: #11181C;
+      margin-right: 60px;
+    }
+    
+    .modal-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    
+    .detail-card-image {
+      width: 100%;
+      height: 200px;
+      background: #f5f5f5;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    
+    .detail-card-image .material-icons {
+      font-size: 48px;
+      color: #687076;
+    }
+    
+    .detail-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #11181C;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    
+    .detail-company {
+      font-size: 16px;
+      color: #687076;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    
+    .detail-position {
+      font-size: 14px;
+      color: #687076;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .detail-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .detail-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 20px;
+      background: #f0f7ff;
+      border-radius: 12px;
+      cursor: pointer;
+      border: none;
+    }
+    
+    .detail-action-btn .material-icons {
+      font-size: 24px;
+      color: #2563EB;
+      margin-bottom: 4px;
+    }
+    
+    .detail-action-btn span:last-child {
+      font-size: 12px;
+      color: #2563EB;
+    }
+    
+    .detail-info-section {
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    
+    .detail-info-row {
+      display: flex;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .detail-info-row:last-child {
+      border-bottom: none;
+    }
+    
+    .detail-info-row .material-icons {
+      font-size: 20px;
+      color: #2563EB;
+      margin-right: 12px;
+      margin-top: 2px;
+    }
+    
+    .detail-info-content {
+      flex: 1;
+    }
+    
+    .detail-info-label {
+      font-size: 12px;
+      color: #687076;
+      margin-bottom: 2px;
+    }
+    
+    .detail-info-value {
+      font-size: 15px;
+      color: #11181C;
+    }
+    
+    /* New Card Modal */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-label {
+      display: block;
+      font-size: 14px;
+      color: #687076;
+      margin-bottom: 6px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+    }
+    
+    .form-input:focus {
+      border-color: #2563EB;
+    }
+    
+    .image-upload {
+      width: 100%;
+      height: 150px;
+      background: #f5f5f5;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px dashed #E5E7EB;
+      margin-bottom: 20px;
+    }
+    
+    .image-upload .material-icons {
+      font-size: 40px;
+      color: #687076;
+      margin-bottom: 8px;
+    }
+    
+    .image-upload span {
+      font-size: 14px;
+      color: #687076;
+    }
+    
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: #2563EB;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    
+    .submit-btn:active {
+      background: #1d4ed8;
+    }
+    
+    @media (max-height: 700px) {
+      .phone-frame {
+        height: 95vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="notch"></div>
+        
+        <!-- Home Screen -->
+        <div id="screen-home" class="screen active">
+          <div class="status-bar">
+            <span id="status-time">12:00</span>
+            <div class="status-bar-icons">
+              <span class="material-icons">signal_cellular_alt</span>
+              <span class="material-icons">wifi</span>
+              <span class="material-icons">battery_full</span>
+            </div>
+          </div>
+          
+          <div class="app-header">
+            <h1>名刺一覧</h1>
+            <div class="search-bar">
+              <span class="material-icons">search</span>
+              <input type="text" placeholder="名前・会社名で検索" id="search-input">
+            </div>
+          </div>
+          
+          <div class="tag-filter" id="tag-filter">
+            <div class="tag-chip active" data-tag="all">すべて</div>
+            <div class="tag-chip" data-tag="client">
+              <span class="tag-dot" style="background: #EF4444;"></span>
+              取引先
+            </div>
+            <div class="tag-chip" data-tag="partner">
+              <span class="tag-dot" style="background: #3B82F6;"></span>
+              パートナー
+            </div>
+            <div class="tag-chip" data-tag="prospect">
+              <span class="tag-dot" style="background: #22C55E;"></span>
+              見込み客
+            </div>
+          </div>
+          
+          <div class="app-content">
+            <div class="card-list" id="card-list">
+              <!-- Cards will be inserted here -->
+            </div>
+          </div>
+          
+          <button class="fab" onclick="showModal('new-card')">
+            <span class="material-icons">add</span>
+          </button>
+        </div>
+        
+        <!-- Tags Screen -->
+        <div id="screen-tags" class="screen">
+          <div class="status-bar">
+            <span>12:00</span>
+            <div class="status-bar-icons">
+              <span class="material-icons">signal_cellular_alt</span>
+              <span class="material-icons">wifi</span>
+              <span class="material-icons">battery_full</span>
+            </div>
+          </div>
+          
+          <div class="tags-header">
+            <h1>タグ</h1>
+          </div>
+          
+          <div class="tags-content">
+            <div class="tag-list">
+              <div class="tag-item">
+                <div class="tag-item-left">
+                  <span class="tag-color-dot" style="background: #EF4444;"></span>
+                  <span class="tag-item-name">取引先</span>
+                </div>
+                <span class="tag-item-count">3件</span>
+              </div>
+              <div class="tag-item">
+                <div class="tag-item-left">
+                  <span class="tag-color-dot" style="background: #3B82F6;"></span>
+                  <span class="tag-item-name">パートナー</span>
+                </div>
+                <span class="tag-item-count">2件</span>
+              </div>
+              <div class="tag-item">
+                <div class="tag-item-left">
+                  <span class="tag-color-dot" style="background: #22C55E;"></span>
+                  <span class="tag-item-name">見込み客</span>
+                </div>
+                <span class="tag-item-count">2件</span>
+              </div>
+              <div class="tag-item">
+                <div class="tag-item-left">
+                  <span class="tag-color-dot" style="background: #F59E0B;"></span>
+                  <span class="tag-item-name">イベント</span>
+                </div>
+                <span class="tag-item-count">1件</span>
+              </div>
+            </div>
+          </div>
+          
+          <button class="fab" onclick="alert('新しいタグを作成します')">
+            <span class="material-icons">add</span>
+          </button>
+        </div>
+        
+        <!-- Settings Screen -->
+        <div id="screen-settings" class="screen">
+          <div class="status-bar">
+            <span>12:00</span>
+            <div class="status-bar-icons">
+              <span class="material-icons">signal_cellular_alt</span>
+              <span class="material-icons">wifi</span>
+              <span class="material-icons">battery_full</span>
+            </div>
+          </div>
+          
+          <div class="settings-header">
+            <h1>設定</h1>
+          </div>
+          
+          <div class="settings-content">
+            <div class="settings-section">
+              <div class="settings-item" onclick="alert('サンプルデータを読み込みました')">
+                <div class="settings-item-left">
+                  <span class="material-icons">download</span>
+                  <span class="settings-item-text">サンプルデータを読み込む</span>
+                </div>
+                <span class="material-icons" style="color: #687076;">chevron_right</span>
+              </div>
+              <div class="settings-item" onclick="alert('データをエクスポートしました')">
+                <div class="settings-item-left">
+                  <span class="material-icons">upload</span>
+                  <span class="settings-item-text">データをエクスポート</span>
+                </div>
+                <span class="material-icons" style="color: #687076;">chevron_right</span>
+              </div>
+            </div>
+            
+            <div class="settings-section">
+              <div class="settings-item" onclick="if(confirm('すべてのデータを削除しますか？')) alert('データを削除しました')">
+                <div class="settings-item-left">
+                  <span class="material-icons danger">delete</span>
+                  <span class="settings-item-text danger">すべてのデータを削除</span>
+                </div>
+              </div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; color: #687076; font-size: 12px;">
+              名刺管理アプリ v1.0.0<br>
+              © 2025 Business Card Manager
+            </div>
+          </div>
+        </div>
+        
+        <!-- Card Detail Modal -->
+        <div id="modal-detail" class="modal">
+          <div class="modal-header">
+            <button class="modal-back" onclick="hideModal('detail')">
+              <span class="material-icons">arrow_back_ios</span>
+              戻る
+            </button>
+            <span class="modal-title">名刺詳細</span>
+          </div>
+          <div class="modal-content">
+            <div class="detail-card-image">
+              <span class="material-icons">badge</span>
+            </div>
+            <div class="detail-name" id="detail-name">山田 太郎</div>
+            <div class="detail-company" id="detail-company">株式会社サンプル</div>
+            <div class="detail-position" id="detail-position">営業部 部長</div>
+            
+            <div class="detail-actions">
+              <button class="detail-action-btn" onclick="alert('電話をかけます')">
+                <span class="material-icons">phone</span>
+                <span>電話</span>
+              </button>
+              <button class="detail-action-btn" onclick="alert('メールを作成します')">
+                <span class="material-icons">email</span>
+                <span>メール</span>
+              </button>
+            </div>
+            
+            <div class="detail-info-section">
+              <div class="detail-info-row">
+                <span class="material-icons">phone</span>
+                <div class="detail-info-content">
+                  <div class="detail-info-label">電話番号</div>
+                  <div class="detail-info-value" id="detail-phone">03-1234-5678</div>
+                </div>
+              </div>
+              <div class="detail-info-row">
+                <span class="material-icons">email</span>
+                <div class="detail-info-content">
+                  <div class="detail-info-label">メールアドレス</div>
+                  <div class="detail-info-value" id="detail-email">yamada@example.com</div>
+                </div>
+              </div>
+              <div class="detail-info-row">
+                <span class="material-icons">location_on</span>
+                <div class="detail-info-content">
+                  <div class="detail-info-label">住所</div>
+                  <div class="detail-info-value" id="detail-address">東京都渋谷区〇〇1-2-3</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- New Card Modal -->
+        <div id="modal-new-card" class="modal">
+          <div class="modal-header">
+            <button class="modal-back" onclick="hideModal('new-card')">
+              <span class="material-icons">arrow_back_ios</span>
+              戻る
+            </button>
+            <span class="modal-title">新規登録</span>
+          </div>
+          <div class="modal-content">
+            <div class="image-upload" onclick="alert('カメラまたはギャラリーから画像を選択します')">
+              <span class="material-icons">add_a_photo</span>
+              <span>名刺画像を追加</span>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">名前 *</label>
+              <input type="text" class="form-input" placeholder="山田 太郎">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">会社名</label>
+              <input type="text" class="form-input" placeholder="株式会社サンプル">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">役職</label>
+              <input type="text" class="form-input" placeholder="営業部 部長">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">電話番号</label>
+              <input type="tel" class="form-input" placeholder="03-1234-5678">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">メールアドレス</label>
+              <input type="email" class="form-input" placeholder="example@email.com">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">住所</label>
+              <input type="text" class="form-input" placeholder="東京都渋谷区〇〇1-2-3">
+            </div>
+            
+            <button class="submit-btn" onclick="alert('名刺を登録しました'); hideModal('new-card');">登録する</button>
+          </div>
+        </div>
+        
+        <div class="tab-bar">
+          <button class="tab-item active" onclick="showScreen('home')">
+            <span class="material-icons">badge</span>
+            名刺一覧
+          </button>
+          <button class="tab-item" onclick="showScreen('tags')">
+            <span class="material-icons">label</span>
+            タグ
+          </button>
+          <button class="tab-item" onclick="showScreen('settings')">
+            <span class="material-icons">settings</span>
+            設定
+          </button>
+        </div>
+        
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+    <p class="app-title-text">名刺管理アプリ</p>
+    <p class="app-subtitle-text">ビジネスカード管理 サンプル</p>
+  </div>
+  
+  <script>
+    // Sample data
+    const sampleCards = [
+      { id: 1, name: '山田 太郎', company: '株式会社サンプル', position: '営業部 部長', phone: '03-1234-5678', email: 'yamada@example.com', address: '東京都渋谷区〇〇1-2-3', tags: ['client'] },
+      { id: 2, name: '鈴木 花子', company: 'テック株式会社', position: 'エンジニア', phone: '03-9876-5432', email: 'suzuki@tech.com', address: '東京都港区△△4-5-6', tags: ['partner'] },
+      { id: 3, name: '佐藤 次郎', company: 'デザイン工房', position: 'デザイナー', phone: '03-1111-2222', email: 'sato@design.jp', address: '東京都新宿区□□7-8-9', tags: ['prospect'] },
+      { id: 4, name: '田中 美咲', company: 'マーケティング社', position: 'マネージャー', phone: '03-3333-4444', email: 'tanaka@marketing.co.jp', address: '東京都品川区◇◇1-1-1', tags: ['client'] },
+      { id: 5, name: '高橋 健一', company: 'コンサルティング', position: 'コンサルタント', phone: '03-5555-6666', email: 'takahashi@consul.com', address: '東京都千代田区☆☆2-2-2', tags: ['partner'] },
+      { id: 6, name: '伊藤 さくら', company: 'スタートアップ', position: 'CEO', phone: '03-7777-8888', email: 'ito@startup.io', address: '東京都目黒区★★3-3-3', tags: ['prospect'] },
+      { id: 7, name: '渡辺 大輔', company: '金融グループ', position: '課長', phone: '03-9999-0000', email: 'watanabe@finance.jp', address: '東京都中央区○○4-4-4', tags: ['client'] },
+      { id: 8, name: '小林 由美', company: 'メディア株式会社', position: '編集長', phone: '03-1212-3434', email: 'kobayashi@media.com', address: '東京都文京区●●5-5-5', tags: ['event'] },
+    ];
+    
+    const tagColors = {
+      client: '#EF4444',
+      partner: '#3B82F6',
+      prospect: '#22C55E',
+      event: '#F59E0B'
+    };
+    
+    const tagNames = {
+      client: '取引先',
+      partner: 'パートナー',
+      prospect: '見込み客',
+      event: 'イベント'
+    };
+    
+    let currentFilter = 'all';
+    let searchQuery = '';
+    
+    function renderCards() {
+      const cardList = document.getElementById('card-list');
+      let filteredCards = sampleCards;
+      
+      if (currentFilter !== 'all') {
+        filteredCards = filteredCards.filter(card => card.tags.includes(currentFilter));
+      }
+      
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        filteredCards = filteredCards.filter(card => 
+          card.name.toLowerCase().includes(query) || 
+          card.company.toLowerCase().includes(query)
+        );
+      }
+      
+      if (filteredCards.length === 0) {
+        cardList.innerHTML = `
+          <div class="empty-state">
+            <span class="material-icons">badge</span>
+            <h3>名刺がありません</h3>
+            <p>右下の＋ボタンから名刺を登録しましょう</p>
+          </div>
+        `;
+        return;
+      }
+      
+      cardList.innerHTML = filteredCards.map(card => `
+        <div class="business-card" onclick="showCardDetail(${card.id})">
+          <div class="card-header">
+            <div class="card-avatar">${card.name.charAt(0)}</div>
+            <div class="card-info">
+              <h3>${card.name}</h3>
+              <p>${card.company} / ${card.position}</p>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="card-detail-row">
+              <span class="material-icons">phone</span>
+              ${card.phone}
+            </div>
+            <div class="card-detail-row">
+              <span class="material-icons">email</span>
+              ${card.email}
+            </div>
+          </div>
+          <div class="card-tags">
+            ${card.tags.map(tag => `
+              <span class="card-tag">
+                <span class="tag-dot" style="background: ${tagColors[tag]};"></span>
+                ${tagNames[tag]}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function showCardDetail(id) {
+      const card = sampleCards.find(c => c.id === id);
+      if (!card) return;
+      
+      document.getElementById('detail-name').textContent = card.name;
+      document.getElementById('detail-company').textContent = card.company;
+      document.getElementById('detail-position').textContent = card.position;
+      document.getElementById('detail-phone').textContent = card.phone;
+      document.getElementById('detail-email').textContent = card.email;
+      document.getElementById('detail-address').textContent = card.address;
+      
+      showModal('detail');
+    }
+    
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      document.getElementById('screen-' + screenId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+    
+    function showModal(modalId) {
+      document.getElementById('modal-' + modalId).classList.add('active');
+    }
+    
+    function hideModal(modalId) {
+      document.getElementById('modal-' + modalId).classList.remove('active');
+    }
+    
+    function updateTime() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      document.getElementById('status-time').textContent = h + ':' + m;
+    }
+    
+    // Tag filter
+    document.getElementById('tag-filter').addEventListener('click', (e) => {
+      const chip = e.target.closest('.tag-chip');
+      if (!chip) return;
+      
+      document.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.tag;
+      renderCards();
+    });
+    
+    // Search
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+    
+    // Initialize
+    updateTime();
+    setInterval(updateTime, 60000);
+    renderCards();
+  </script>
+</body>
+</html>
